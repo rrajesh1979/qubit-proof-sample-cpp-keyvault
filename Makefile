@@ -8,7 +8,7 @@ CXXFLAGS += -std=c++17 -Wall -Wextra -Werror
 LDFLAGS += -L$(OPENSSL)/lib -Wl,-rpath,$(OPENSSL)/lib
 LDLIBS += -lssl -lcrypto
 
-SRCS = src/wrap.c src/receipts.cpp src/tls.c src/legacy_export.c
+SRCS = src/wrap.c qubit_proof/qp_pq.c src/receipts.cpp src/tls.c src/legacy_export.c
 OBJS = $(patsubst %.cpp,build/%.o,$(patsubst %.c,build/%.o,$(SRCS)))
 
 .PHONY: all test clean

@@ -3,6 +3,8 @@
 #include <openssl/rsa.h>
 
 #include "keyvault.h"
+/* qubit-proof: data keys are wrapped with hybrid ML-KEM-768 + X25519. KEY_WRAP_MODE=rsa rolls back. */
+#include "../qubit_proof/qp_pq.h"
 
 static EVP_PKEY_CTX *oaep_ctx(EVP_PKEY *key, int decrypt)
 {
@@ -28,12 +30,12 @@ int kv_wrap_data_key(EVP_PKEY *pub, const unsigned char *key, size_t key_len,
 
     if (ctx == NULL)
         goto done;
-    if (EVP_PKEY_encrypt(ctx, NULL, &outlen, key, key_len) <= 0)
+    if (qp_EVP_PKEY_encrypt(ctx, NULL, &outlen, key, key_len) <= 0)
         goto done;
     out = OPENSSL_malloc(outlen);
     if (out == NULL)
         goto done;
-    if (EVP_PKEY_encrypt(ctx, out, &outlen, key, key_len) <= 0)
+    if (qp_EVP_PKEY_encrypt(ctx, out, &outlen, key, key_len) <= 0)
         goto done;
     *wrapped = out;
     *wrapped_len = outlen;
@@ -55,12 +57,12 @@ int kv_unwrap_data_key(EVP_PKEY *priv, const unsigned char *wrapped, size_t wrap
 
     if (ctx == NULL)
         goto done;
-    if (EVP_PKEY_decrypt(ctx, NULL, &outlen, wrapped, wrapped_len) <= 0)
+    if (qp_EVP_PKEY_decrypt(ctx, NULL, &outlen, wrapped, wrapped_len) <= 0)
         goto done;
     out = OPENSSL_malloc(outlen);
     if (out == NULL)
         goto done;
-    if (EVP_PKEY_decrypt(ctx, out, &outlen, wrapped, wrapped_len) <= 0)
+    if (qp_EVP_PKEY_decrypt(ctx, out, &outlen, wrapped, wrapped_len) <= 0)
         goto done;
     *key = out;
     *key_len = outlen;
